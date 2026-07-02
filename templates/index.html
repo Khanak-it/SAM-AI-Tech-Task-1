@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMatch AI — Movie Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Animated background particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Fixed top navbar -->
+    <nav class="navbar">
+        <div class="nav-logo">🎬 CineMatch <span>AI</span></div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active">Home</a>
+            <a href="#how" class="nav-link">How it Works</a>
+            <a href="#about" class="nav-link">About</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="badge">✨ Powered by Content-Based Filtering</div>
+            <h1>Find Your Next<br><span class="gradient-text">Favourite Movie</span></h1>
+            <p class="hero-sub">
+                Enter any movie you love — our AI analyses genres, themes, and
+                storylines to suggest your perfect next watch.
+            </p>
+
+            <!-- Search Box -->
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input
+                        id="movie"
+                        type="text"
+                        placeholder="e.g. Inception, Parasite, The Dark Knight…"
+                        autocomplete="off"
+                    >
+                    <button id="rec-btn" onclick="recommendMovie()">
+                        <span id="btn-text">Recommend</span>
+                        <span id="btn-icon">→</span>
+                    </button>
+                </div>
+                <!-- Autocomplete dropdown -->
+                <div class="autocomplete-box" id="autocomplete"></div>
+            </div>
+
+            <!-- Quick picks -->
+            <div class="quick-picks">
+                <span class="qp-label">Try:</span>
+                <button class="qp-tag" onclick="quickPick('Inception')">Inception</button>
+                <button class="qp-tag" onclick="quickPick('Parasite')">Parasite</button>
+                <button class="qp-tag" onclick="quickPick('The Dark Knight')">The Dark Knight</button>
+                <button class="qp-tag" onclick="quickPick('Interstellar')">Interstellar</button>
+            </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-num" id="stat-movies">25+</div>
+                <div class="stat-lbl">Movies</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-num">TF-IDF</div>
+                <div class="stat-lbl">Algorithm</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-num">Real-time</div>
+                <div class="stat-lbl">Results</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading State -->
+    <div id="loading" class="loading-section hidden">
+        <div class="loader-ring"></div>
+        <p class="loading-text">Analysing movie DNA…</p>
+        <p class="loading-sub">Matching genres · themes · storylines</p>
+    </div>
+
+    <!-- Results Section -->
+    <section id="results-section" class="results-section hidden">
+        <div class="results-header">
+            <h2>Recommended for You</h2>
+            <p id="results-meta" class="results-meta"></p>
+        </div>
+        <div id="results" class="results-grid"></div>
+    </section>
+
+    <!-- How it Works -->
+    <section class="how-section" id="how">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-icon">🎯</div>
+                <div class="step-num">01</div>
+                <h3>Enter a Movie</h3>
+                <p>Type the name of any film you enjoy into the search box.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon">🧠</div>
+                <div class="step-num">02</div>
+                <h3>AI Analysis</h3>
+                <p>Our TF-IDF engine analyses genre, theme, and overview vectors.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon">📐</div>
+                <div class="step-num">03</div>
+                <h3>Cosine Similarity</h3>
+                <p>Movies are ranked by how closely they match your input.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon">🎬</div>
+                <div class="step-num">04</div>
+                <h3>Get Results</h3>
+                <p>Receive personalised recommendations with match scores.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about-section" id="about">
+        <div class="about-card">
+            <div class="about-icon">🤖</div>
+            <h2>About CineMatch AI</h2>
+            <p>
+                CineMatch uses <strong>content-based filtering</strong> — the same
+                technique used by Netflix and Spotify. It converts movie metadata
+                into numerical vectors using <strong>TF-IDF</strong>, then measures
+                similarity using <strong>Cosine Similarity</strong> to find the
+                closest matches to your favourite film.
+            </p>
+            <div class="tech-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">Flask</span>
+                <span class="tech-tag">scikit-learn</span>
+                <span class="tech-tag">TF-IDF</span>
+                <span class="tech-tag">Cosine Similarity</span>
+                <span class="tech-tag">TMDB API</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+
+    <footer class="footer">
+        <p>🎬 CineMatch AI &nbsp;·&nbsp; Built with Flask + scikit-learn &nbsp;·&nbsp;
+            <a href="https://www.themoviedb.org" target="_blank">TMDB API</a>
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
